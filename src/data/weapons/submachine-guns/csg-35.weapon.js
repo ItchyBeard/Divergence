@@ -44,12 +44,33 @@ export default {
       warzone,
     },
   })),
-  prestigeCamos: ['pyroclast', 'pyroclast-terminus', 'pyroclast-scatter', 'pyroclast-cascade'].map(
-    (id) => ({
-      id,
-      requirements: [{ type: 'unavailable', reason: pendingReason }],
-    })
-  ),
+  prestigeCamos: [
+    {
+      id: 'pyroclast',
+      requirements: [{ type: 'weapon_prestige', required: true }],
+    },
+    {
+      id: 'pyroclast-terminus',
+      requirements: [
+        { type: 'weapon_prestige', required: true },
+        { type: 'player_prestige_master_level', level: 44 },
+      ],
+    },
+    {
+      id: 'pyroclast-scatter',
+      requirements: [
+        { type: 'weapon_prestige', required: true },
+        { type: 'player_prestige_master_level', level: 150 },
+      ],
+    },
+    {
+      id: 'pyroclast-cascade',
+      requirements: [
+        { type: 'weapon_prestige', required: true },
+        { type: 'player_prestige_master_level', level: 250 },
+      ],
+    },
+  ],
   exceptions: {
     challengeOverrides: [],
     notes: [],

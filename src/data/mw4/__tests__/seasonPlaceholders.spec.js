@@ -78,8 +78,15 @@ describe('Season 1 weapon placeholders', () => {
         )
       }
       expect(
-        getPrestigeCamos(weapon).every((camo) => camo.challenge.status === 'unavailable')
+        getPrestigeCamos(weapon).every((camo) => camo.challenge.status === 'available')
       ).toBe(true)
+      expect(weapon.prestigeCamos.map((camo) => camo.requirements)).toEqual([
+        [{ type: 'weapon_prestige', required: true }],
+        ...[id === 'cronen-osprey' ? 72 : 44, 150, 250].map((level) => [
+          { type: 'weapon_prestige', required: true },
+          { type: 'player_prestige_master_level', level },
+        ]),
+      ])
       expect(weaponAvailability(weapon, new Date(2026, 9, 28).getTime()).available).toBe(false)
     }
   )

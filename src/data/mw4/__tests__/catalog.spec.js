@@ -1,9 +1,8 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest'
-import { createServer } from 'vite'
+import { createServer, normalizePath } from 'vite'
 import { mkdtemp, writeFile, rm } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
-import { tmpdir } from 'node:os'
 import { join, relative, isAbsolute } from 'node:path'
 import { createServer as createHttpServer } from 'node:http'
 import weapons, { weaponsById } from '../../weapons/index'
@@ -16,11 +15,12 @@ import { modes, modeIds } from '../modes'
 import { storageKey } from '../saveContract'
 
 const copy = () => JSON.parse(JSON.stringify(han))
+const discoveryRoot = fileURLToPath(new URL('../../../../', import.meta.url))
 
 async function removeTemporaryCatalog(root) {
-  const withinTemp = relative(tmpdir(), root)
-  if (!withinTemp || withinTemp.startsWith('..') || isAbsolute(withinTemp)) {
-    throw new Error(`Refusing to remove temporary catalog outside temp directory: ${root}`)
+  const withinWorkspace = relative(discoveryRoot, root)
+  if (!/^\.divergence-discovery-[^\\/]+$/.test(withinWorkspace) || isAbsolute(withinWorkspace)) {
+    throw new Error(`Refusing to remove unexpected temporary catalog directory: ${root}`)
   }
   await rm(root, { recursive: true, force: true })
 }
@@ -144,7 +144,8 @@ describe('MW4 catalog', () => {
 
   it('registers a newly created weapon file through the real Vite glob without registry edits', async () => {
     // Use a temporary catalog mirror so no fixture can leak into a running app or production build.
-    const root = await mkdtemp(join(tmpdir(), 'divergence-discovery-'))
+    // Windows sandbox temp paths can contain '#', which Vite treats as a URL fragment.
+    const root = await mkdtemp(join(discoveryRoot, '.divergence-discovery-'))
     let server
     try {
       const { cp, mkdir } = await import('node:fs/promises')
@@ -164,7 +165,7 @@ describe('MW4 catalog', () => {
         optimizeDeps: { disabled: true },
         appType: 'custom',
       })
-      const discovered = await server.ssrLoadModule('/data/weapons/index.js')
+      const discovered = await server.ssrLoadModule(normalizePath(join(root, 'data/weapons/index.js')))
       expect(discovered.weaponsById['test-new-file']).toMatchObject({ id: 'test-new-file' })
       expect(discovered.weaponsById['han-86']).toBeDefined()
       expect(discovered.weapons).toHaveLength(weapons.length + 1)

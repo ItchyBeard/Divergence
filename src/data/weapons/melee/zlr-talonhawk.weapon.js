@@ -1,7 +1,5 @@
 import { challenge } from '../../mw4/challenges'
 
-const pendingReason = 'Requirement pending. Camo progression details not published.'
-
 export default {
   id: 'zlr-talonhawk',
   name: 'ZLR TALONHAWK',
@@ -12,9 +10,8 @@ export default {
   militaryUnlockLevels: [6, 11, 16, 21, 26, 31, 36, 41],
   specialCamos: [
     {
-      id: 'special-1',
+      id: 'chemical-remix',
       name: 'Chemical Remix',
-      image: 'chemical-remix.png',
       unlockRequirements: [{ type: 'weapon_level', level: 16 }],
       challenges: {
         multiplayer: {
@@ -32,9 +29,8 @@ export default {
       },
     },
     {
-      id: 'special-2',
+      id: 'peat',
       name: 'Peat',
-      image: 'peat.png',
       unlockRequirements: [{ type: 'weapon_level', level: 31 }],
       challenges: {
         multiplayer: {
@@ -52,9 +48,8 @@ export default {
       },
     },
     {
-      id: 'special-3',
+      id: 'reef-wash',
       name: 'Reef Wash',
-      image: 'reef-wash.png',
       unlockRequirements: [{ type: 'weapon_level', level: 46 }],
       challenges: {
         multiplayer: {
@@ -72,12 +67,33 @@ export default {
       },
     },
   ],
-  prestigeCamos: ['pyroclast', 'pyroclast-terminus', 'pyroclast-scatter', 'pyroclast-cascade'].map(
-    (id) => ({
-      id,
-      requirements: [{ type: 'unavailable', reason: pendingReason }],
-    })
-  ),
+  prestigeCamos: [
+    {
+      id: 'pyroclast',
+      requirements: [{ type: 'weapon_prestige', required: true }],
+    },
+    {
+      id: 'pyroclast-terminus',
+      requirements: [
+        { type: 'weapon_prestige', required: true },
+        { type: 'player_prestige_master_level', level: 47 },
+      ],
+    },
+    {
+      id: 'pyroclast-scatter',
+      requirements: [
+        { type: 'weapon_prestige', required: true },
+        { type: 'player_prestige_master_level', level: 150 },
+      ],
+    },
+    {
+      id: 'pyroclast-cascade',
+      requirements: [
+        { type: 'weapon_prestige', required: true },
+        { type: 'player_prestige_master_level', level: 250 },
+      ],
+    },
+  ],
   exceptions: {
     challengeOverrides: [
       {

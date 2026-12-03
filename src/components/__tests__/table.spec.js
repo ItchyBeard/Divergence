@@ -94,11 +94,11 @@ async function click(button) {
 
 describe('classic table rendering and interactions', () => {
   it('shows each weapon�s camo artwork inline with card-style completion overlays', () => {
-    expect([...host.querySelectorAll('thead th')].map((header) => header.textContent)).toEqual([
-      'Weapon',
-      'Camos',
-      'Progress',
-    ])
+    expect(host.querySelector('caption').textContent.trim()).toBe('MP shared camos')
+    expect(host.querySelector('colgroup').children).toHaveLength(17)
+    expect(host.querySelector('.category-row th').getAttribute('colspan')).toBe('17')
+    expect(row().querySelectorAll('.camo-cell')).toHaveLength(15)
+    expect(row().querySelectorAll('.progress-column')).toHaveLength(1)
     expect(row().querySelectorAll('.thumbnail img')).toHaveLength(15)
     expect(row().querySelectorAll('.camo-button.completed')).toHaveLength(0)
     expect(cell('bravo-special-0', 'test-bravo').getAttribute('aria-label')).toContain(
@@ -106,7 +106,7 @@ describe('classic table rendering and interactions', () => {
     )
     expect(cell('smoke').getAttribute('aria-label')).toContain('Earn 24 weapon unlocks')
     expect(row().querySelector('.weapon-heading').classList.contains('compact')).toBe(true)
-    expect(host.querySelector('[role="region"]').getAttribute('tabindex')).toBe('0')
+    expect(host.querySelector('.table-container[role="region"]').getAttribute('tabindex')).toBe('0')
     expect(row().textContent).not.toContain('Launch')
     expect(host.querySelectorAll('tbody')).toHaveLength(2)
   })
@@ -243,7 +243,9 @@ describe('classic table rendering and interactions', () => {
     })
     await nextTick()
     expect(ids()).toEqual(['test-bravo'])
-    expect(host.querySelector('.camos-heading').getAttribute('colspan')).toBe('7')
+    expect(host.querySelector('colgroup').children).toHaveLength(9)
+    expect(host.querySelector('.category-row th').getAttribute('colspan')).toBe('9')
+    expect(row('test-bravo').querySelectorAll('.camo-cell')).toHaveLength(7)
     expect(row('test-bravo').querySelectorAll('.camo-button')).toHaveLength(7)
     expect(host.querySelector('tbody .category-row span:first-child').textContent).toBe(
       'Submachine Guns'

@@ -176,39 +176,29 @@ describe.each(Object.keys(fixtures))('Season 1 Reloaded: %s', (id) => {
   const weapon = weaponsById[id]
   const fixture = fixtures[id]
 
-  it('keeps stable identities, unknown maximums and Prestige requirements', () => {
+  it('validates current identities, unlock prerequisites and Prestige requirements', () => {
     expect(validateWeapons([weapon])).toEqual([])
     expect(weapon.maxLevel).toBe(999)
     expect(weapon).not.toHaveProperty('maxWeaponUnlocks')
-    expect(weapon.specialCamos.map((camo) => camo.id)).toEqual([
-      'special-1',
-      'special-2',
-      'special-3',
-    ])
+    expect(weapon.specialCamos.map((camo) => camo.id)).toEqual(fixture.images)
+    expect(weapon.specialCamos.map((camo) => camo.unlockRequirements)).toEqual(
+      id === 'jak-12'
+        ? [12, 21, 30].map((count) => [{ type: 'weapon_unlocks', count }])
+        : [16, 31, 46].map((level) => [{ type: 'weapon_level', level }])
+    )
     expect(weapon.prestigeCamos.map((camo) => camo.id)).toEqual([
       'pyroclast',
       'pyroclast-terminus',
       'pyroclast-scatter',
       'pyroclast-cascade',
     ])
-    for (const camo of weapon.prestigeCamos) {
-      expect(camo.requirements).toEqual([
-        {
-          type: 'unavailable',
-          reason: 'Requirement pending. Camo progression details not published.',
-        },
-      ])
-    }
-    expect(weapon.specialCamos.map((camo) => camo.unlockRequirements)).toEqual(
-      id === 'jak-12'
-        ? Array.from({ length: 3 }, () => [
-            {
-              type: 'unavailable',
-              reason: 'Requirement pending. Camo progression details not published.',
-            },
-          ])
-        : [16, 31, 46].map((level) => [{ type: 'weapon_level', level }])
-    )
+    expect(weapon.prestigeCamos.map((camo) => camo.requirements)).toEqual([
+      [{ type: 'weapon_prestige', required: true }],
+      ...[id === 'jak-12' ? 62 : 47, 150, 250].map((level) => [
+        { type: 'weapon_prestige', required: true },
+        { type: 'player_prestige_master_level', level },
+      ]),
+    ])
   })
 
   it.each(modeIds)('populates exact objectives and level thresholds in %s', (mode) => {
@@ -254,7 +244,8 @@ describe.each(Object.keys(fixtures))('Season 1 Reloaded: %s', (id) => {
 
   it('round-trips existing v1 flags and shares sequential completion across modes', () => {
     const backup = emptySave()
-    backup.weapons[id] = { sharedCamos: { 'special-1': true, 'special-2': false, 'gold': true } }
+    const [firstSpecial, secondSpecial] = fixture.images
+    backup.weapons[id] = { sharedCamos: { [firstSpecial]: true, [secondSpecial]: false, gold: true } }
     backup.prestige[id] = { pyroclast: true }
     const loaded = parseSave(JSON.stringify(backup))
     expect(loaded.weapons).toEqual(backup.weapons)
@@ -279,7 +270,7 @@ describe.each(Object.keys(fixtures))('Season 1 Reloaded: %s', (id) => {
         false,
         false,
       ])
-      expect(flags['special-1']).toBe(true)
+      expect(flags[firstSpecial]).toBe(true)
     }
     expect(parseSave(JSON.stringify(loaded)).weapons).toEqual(loaded.weapons)
   })

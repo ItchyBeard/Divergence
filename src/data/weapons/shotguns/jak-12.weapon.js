@@ -1,7 +1,5 @@
 import { challenge } from '../../mw4/challenges'
 
-const pendingReason = 'Requirement pending. Camo progression details not published.'
-
 export default {
   id: 'jak-12',
   name: 'JAK 12',
@@ -13,10 +11,9 @@ export default {
   militaryUnlockLevels: [10, 17, 24, 31, 38, 44, 51, 57],
   specialCamos: [
     {
-      id: 'special-1',
+      id: 'landfall',
       name: 'Landfall',
-      image: 'landfall.png',
-      unlockRequirements: [{ type: 'unavailable', reason: pendingReason }],
+      unlockRequirements: [{ type: 'weapon_unlocks', count: 12 }],
       challenges: {
         multiplayer: {
           ...challenge('jumping_kills', 20, 'players'),
@@ -33,10 +30,9 @@ export default {
       },
     },
     {
-      id: 'special-2',
+      id: 'high-woods',
       name: 'High Woods',
-      image: 'high-woods.png',
-      unlockRequirements: [{ type: 'unavailable', reason: pendingReason }],
+      unlockRequirements: [{ type: 'weapon_unlocks', count: 21 }],
       challenges: {
         multiplayer: {
           ...challenge('stationary_kills', 30, 'players'),
@@ -53,10 +49,9 @@ export default {
       },
     },
     {
-      id: 'special-3',
+      id: 'lowtac',
       name: 'Lowtac',
-      image: 'lowtac.png',
-      unlockRequirements: [{ type: 'unavailable', reason: pendingReason }],
+      unlockRequirements: [{ type: 'weapon_unlocks', count: 30 }],
       challenges: {
         multiplayer: {
           ...challenge('sliding_kills', 40, 'players'),
@@ -73,12 +68,33 @@ export default {
       },
     },
   ],
-  prestigeCamos: ['pyroclast', 'pyroclast-terminus', 'pyroclast-scatter', 'pyroclast-cascade'].map(
-    (id) => ({
-      id,
-      requirements: [{ type: 'unavailable', reason: pendingReason }],
-    })
-  ),
+  prestigeCamos: [
+    {
+      id: 'pyroclast',
+      requirements: [{ type: 'weapon_prestige', required: true }],
+    },
+    {
+      id: 'pyroclast-terminus',
+      requirements: [
+        { type: 'weapon_prestige', required: true },
+        { type: 'player_prestige_master_level', level: 62 },
+      ],
+    },
+    {
+      id: 'pyroclast-scatter',
+      requirements: [
+        { type: 'weapon_prestige', required: true },
+        { type: 'player_prestige_master_level', level: 150 },
+      ],
+    },
+    {
+      id: 'pyroclast-cascade',
+      requirements: [
+        { type: 'weapon_prestige', required: true },
+        { type: 'player_prestige_master_level', level: 250 },
+      ],
+    },
+  ],
   exceptions: {
     challengeOverrides: [
       {
