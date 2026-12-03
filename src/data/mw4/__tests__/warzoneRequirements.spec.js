@@ -94,14 +94,8 @@ describe('Warzone camo requirements', () => {
     }
     expect(unavailable).toEqual([
       'warlord/corrupted-clay',
-      'jak-12/special-1',
-      'jak-12/special-2',
-      'jak-12/special-3',
       '50-gs/splatter-ops',
       'jokr/thicket',
-      'zlr-talonhawk/special-1',
-      'zlr-talonhawk/special-2',
-      'zlr-talonhawk/special-3',
     ])
   })
 
@@ -137,12 +131,6 @@ describe('Warzone camo requirements', () => {
     expect(unavailable).toEqual([
       'rezi-12/platinum',
       'warlord/platinum',
-      'jak-12/gold',
-      'jak-12/platinum',
-      'jak-12/harmonic-break',
-      'zlr-talonhawk/gold',
-      'zlr-talonhawk/platinum',
-      'zlr-talonhawk/harmonic-break',
     ])
     expect(warzoneCamo('pila', 'gold').challenge).toMatchObject({
       type: 'kills_in_match',

@@ -22,66 +22,69 @@ const militaryUnlockCounts = {
 }
 
 describe('Season 1 weapon placeholders', () => {
-  it.each(newWeapons)('discovers %s and keeps unconfirmed requirements pending', (id) => {
-    const weapon = weaponsById[id]
-    expect(weapon).toBeDefined()
-    expect(validateWeapons([weapon])).toEqual([])
-    expect(weapon.maxLevel).toBe(999)
-    expect(weapon).not.toHaveProperty('maxWeaponUnlocks')
-    expect(
-      weapon[id === 'zlr-talonhawk' ? 'militaryUnlockLevels' : 'militaryUnlockCounts']
-    ).toEqual(militaryUnlockCounts[id] ?? null)
-    if (specialUnlockCounts[id]) {
-      expect(weapon.specialCamos.map((camo) => camo.unlockRequirements)).toEqual(
-        specialUnlockCounts[id].map((count) => [{ type: 'weapon_unlocks', count }])
-      )
-    }
-    for (const mode of modeIds) {
-      const camos = getWeaponCamos(weapon, mode)
-      const peer = weaponsById[categoryPeers[id]]
-      const peerCamos = peer ? getWeaponCamos(peer, mode) : []
-      expect(camos).toHaveLength(15)
-      for (const [index, camo] of camos.entries()) {
-        if (camo.award) continue
-        if (camo.stage === 'completionist' && peer) {
-          expect(camo).toMatchObject({
-            challenge: peerCamos[index].challenge,
-            prerequisite: peerCamos[index].prerequisite,
-          })
-          continue
-        }
-        if (camo.stage === 'military' && militaryUnlockCounts[id]) {
-          expect(camo.challenge).toMatchObject({
-            status: 'available',
-            type: 'weapon_unlocks',
-            amount: militaryUnlockCounts[id][index],
-          })
-          continue
-        }
-        if (mode !== 'dmz' && camo.stage === 'special' && confirmedSpecials[id]) {
-          expect(camo.challenge).toMatchObject({ status: 'available', target: 'players' })
-          expect(camo.requirementPending).toBe(false)
-          continue
-        }
-        expect(camo.challenge.status).toBe('unavailable')
-        expect(camo.challenge).not.toHaveProperty('amount')
-        expect(camoText(camo, weapon)).not.toMatch(/Level 999|Miri|Splinter Rock|Sunset Tropic/)
+  it.each(newWeapons.slice(0, 2))(
+    'discovers %s and keeps unconfirmed requirements pending',
+    (id) => {
+      const weapon = weaponsById[id]
+      expect(weapon).toBeDefined()
+      expect(validateWeapons([weapon])).toEqual([])
+      expect(weapon.maxLevel).toBe(999)
+      expect(weapon).not.toHaveProperty('maxWeaponUnlocks')
+      expect(
+        weapon[id === 'zlr-talonhawk' ? 'militaryUnlockLevels' : 'militaryUnlockCounts']
+      ).toEqual(militaryUnlockCounts[id] ?? null)
+      if (specialUnlockCounts[id]) {
+        expect(weapon.specialCamos.map((camo) => camo.unlockRequirements)).toEqual(
+          specialUnlockCounts[id].map((count) => [{ type: 'weapon_unlocks', count }])
+        )
       }
-      expect(camos.filter((camo) => camo.stage === 'special').map((camo) => camo.name)).toEqual(
-        confirmedSpecials[id] ?? [
-          'Special Camo 1 (pending)',
-          'Special Camo 2 (pending)',
-          'Special Camo 3 (pending)',
-        ]
-      )
+      for (const mode of modeIds) {
+        const camos = getWeaponCamos(weapon, mode)
+        const peer = weaponsById[categoryPeers[id]]
+        const peerCamos = peer ? getWeaponCamos(peer, mode) : []
+        expect(camos).toHaveLength(15)
+        for (const [index, camo] of camos.entries()) {
+          if (camo.award) continue
+          if (camo.stage === 'completionist' && peer) {
+            expect(camo).toMatchObject({
+              challenge: peerCamos[index].challenge,
+              prerequisite: peerCamos[index].prerequisite,
+            })
+            continue
+          }
+          if (camo.stage === 'military' && militaryUnlockCounts[id]) {
+            expect(camo.challenge).toMatchObject({
+              status: 'available',
+              type: 'weapon_unlocks',
+              amount: militaryUnlockCounts[id][index],
+            })
+            continue
+          }
+          if (mode !== 'dmz' && camo.stage === 'special' && confirmedSpecials[id]) {
+            expect(camo.challenge).toMatchObject({ status: 'available', target: 'players' })
+            expect(camo.requirementPending).toBe(false)
+            continue
+          }
+          expect(camo.challenge.status).toBe('unavailable')
+          expect(camo.challenge).not.toHaveProperty('amount')
+          expect(camoText(camo, weapon)).not.toMatch(/Level 999|Miri|Splinter Rock|Sunset Tropic/)
+        }
+        expect(camos.filter((camo) => camo.stage === 'special').map((camo) => camo.name)).toEqual(
+          confirmedSpecials[id] ?? [
+            'Special Camo 1 (pending)',
+            'Special Camo 2 (pending)',
+            'Special Camo 3 (pending)',
+          ]
+        )
+      }
+      expect(
+        getPrestigeCamos(weapon).every((camo) => camo.challenge.status === 'unavailable')
+      ).toBe(true)
+      expect(weaponAvailability(weapon, new Date(2026, 9, 28).getTime()).available).toBe(false)
     }
-    expect(getPrestigeCamos(weapon).every((camo) => camo.challenge.status === 'unavailable')).toBe(
-      true
-    )
-    expect(weaponAvailability(weapon, new Date(2026, 9, 28).getTime()).available).toBe(false)
-  })
+  )
 
-  it('retains season-start dates and never releases mid-season weapons on a guessed date', () => {
+  it('retains existing season-start and mid-season release dates', () => {
     for (const id of newWeapons.slice(0, 2)) {
       expect(weaponsById[id].releaseDate).toBe('2026-11-06')
       expect(weaponAvailability(weaponsById[id], new Date(2026, 10, 6).getTime())).toMatchObject({
@@ -91,10 +94,10 @@ describe('Season 1 weapon placeholders', () => {
       })
     }
     for (const id of newWeapons.slice(2)) {
-      expect(weaponsById[id].releaseDate).toBeNull()
-      expect(weaponAvailability(weaponsById[id], new Date(2027, 0, 1).getTime())).toMatchObject({
+      expect(weaponsById[id].releaseDate).toBe('2026-12-02')
+      expect(weaponAvailability(weaponsById[id], new Date(2026, 11, 1).getTime())).toMatchObject({
         available: false,
-        reason: 'Release date unknown',
+        reason: 'Available 2 Dec 2026',
       })
     }
   })

@@ -17,7 +17,6 @@ export default {
       unlockRequirements: [{ type: 'weapon_level', level: 16 }],
       challenges: {
         multiplayer: challenge('jumping_kills', 25, 'players'),
-
         dmz: challenge('jumping_kills', 100, 'enemies'),
         warzone: challenge('jumping_kills', 15, 'players'),
       },
@@ -28,7 +27,6 @@ export default {
       unlockRequirements: [{ type: 'weapon_level', level: 31 }],
       challenges: {
         multiplayer: challenge('heavy_melee_finisher_kills', 25, 'enemies'),
-
         dmz: challenge('heavy_melee_finisher_kills', 75, 'enemies'),
         warzone: challenge('heavy_melee_finisher_kills', 15, 'players'),
       },
@@ -39,7 +37,6 @@ export default {
       unlockRequirements: [{ type: 'weapon_level', level: 46 }],
       challenges: {
         multiplayer: challenge('rapid_kills', 2, 'enemies', 25),
-
         dmz: {
           ...challenge('rapid_kills', 2, 'enemies', 50),
           description: 'Get 2 Kills in 5 seconds against Enemies 50 times',
